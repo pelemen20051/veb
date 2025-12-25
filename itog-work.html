@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Задания по JavaScript</title>
+</head>
+<body>
+
+    <!-- ================= ЗАДАНИЕ 1 ================= -->
+    <h1>Задание 1. Индекс массы тела (BMI)</h1>
+    <label>Вес (кг): <input type="number" id="weight" step="0.1"></label><br><br>
+    <label>Рост (м): <input type="number" id="height" step="0.01"></label><br><br>
+    <button onclick="calculateBMI()">Посчитать BMI</button>
+    <p id="bmiResult"></p>
+    <hr>
+
+    <!-- ================= ЗАДАНИЕ 2 ================= -->
+    <h1>Задание 2. Квартал года</h1>
+    <label>Месяц (1–12): <input type="number" id="month"></label><br><br>
+    <button onclick="getQuarter()">Определить квартал</button>
+    <p id="quarterResult"></p>
+    <hr>
+
+    <!-- ================= ЗАДАНИЕ 3 ================= -->
+    <h1>Задание 3. Среднее арифметическое</h1>
+    <label>a: <input type="number" id="a"></label><br><br>
+    <label>b: <input type="number" id="b"></label><br><br>
+    <label>c: <input type="number" id="c"></label><br><br>
+    <button onclick="calculateAvg()">Посчитать среднее</button>
+    <p id="avgResult"></p>
+    <hr>
+
+    <!-- ================= ЗАДАНИЕ 4 ================= -->
+    <h1>Задание 4. Красивый массив (Nice Array)</h1>
+    <label>Массив (через запятую): <input type="text" id="arrayInput" placeholder="2,10,9,3"></label><br><br>
+    <button onclick="checkNiceArray()">Проверить массив</button>
+    <p id="niceResult"></p>
+    <hr>
+
+    <!-- ================= ЗАДАНИЕ 5 ================= -->
+    <h1>Задание 5. День недели</h1>
+    <label>Дата (dd/mm/YYYY): <input type="text" id="dateInput" placeholder="23/02/2024"></label><br><br>
+    <button onclick="checkDayOfWeek()">Определить день недели</button>
+    <p id="dayResult"></p>
+    <hr>
+
+    <!-- ================= ЗАДАНИЕ 6 ================= -->
+    <h1>Задание 6. Возраст в днях</h1>
+    <label>Год: <input type="number" id="birthYear"></label><br><br>
+    <label>Месяц (1–12): <input type="number" id="birthMonth"></label><br><br>
+    <label>День: <input type="number" id="birthDay"></label><br><br>
+    <button onclick="calculateAgeInDays()">Посчитать возраст в днях</button>
+    <p id="ageResult"></p>
+
+    <script>
+        /* ================= ЗАДАНИЕ 1 ================= */
+        function calculateBMI() {
+            let weight = document.getElementById("weight").value;
+            let height = document.getElementById("height").value;
+            if (weight === "" || height === "") {
+                document.getElementById("bmiResult").textContent = "Введите вес и рост";
+                return;
+            }
+            let bmi = weight / (height * height);
+            let text;
+            if (bmi <= 18.5) text = "Дефицит массы тела";
+            else if (bmi <= 25) text = "Норма";
+            else if (bmi <= 30) text = "Избыточная масса тела";
+            else text = "Ожирение";
+            document.getElementById("bmiResult").textContent =
+                "Ваш BMI: " + bmi.toFixed(2) + " — " + text;
+        }
+
+        /* ================= ЗАДАНИЕ 2 ================= */
+        function getQuarter() {
+            let month = Number(document.getElementById("month").value);
+            let months = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+            if (month < 1 || month > 12) {
+                document.getElementById("quarterResult").textContent = "Введите месяц от 1 до 12";
+                return;
+            }
+            let quarter = Math.ceil(month / 3);
+            document.getElementById("quarterResult").textContent =
+                months[month - 1] + " — это " + quarter + " квартал";
+        }
+
+        /* ================= ЗАДАНИЕ 3 ================= */
+        let avg = function(a, b, c) { return (a + b + c)/3; };
+        function calculateAvg() {
+            let a = Number(document.getElementById("a").value);
+            let b = Number(document.getElementById("b").value);
+            let c = Number(document.getElementById("c").value);
+            document.getElementById("avgResult").textContent =
+                "Среднее арифметическое: " + avg(a,b,c);
+        }
+
+        /* ================= ЗАДАНИЕ 4 ================= */
+        function isNice(array) {
+            if (array.length === 0) return false;
+            for (let i=0; i<array.length; i++) {
+                let x = array[i];
+                if (!array.includes(x-1) && !array.includes(x+1)) return false;
+            }
+            return true;
+        }
+        function checkNiceArray() {
+            let array = document.getElementById("arrayInput").value.split(",").map(Number);
+            document.getElementById("niceResult").textContent = "Результат: " + isNice(array);
+        }
+
+        /* ================= ЗАДАНИЕ 5 ================= */
+        function dayOfTheWeek(dateStr) {
+            let parts = dateStr.split("/");
+            let day = Number(parts[0]), month = Number(parts[1])-1, year = Number(parts[2]);
+            let date = new Date(year, month, day);
+            let days = ["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
+            return days[date.getDay()];
+        }
+        function checkDayOfWeek() {
+            let input = document.getElementById("dateInput").value;
+            document.getElementById("dayResult").textContent = dayOfTheWeek(input);
+        }
+
+        /* ================= ЗАДАНИЕ 6 ================= */
+        function calculateAgeInDays() {
+            let year = Number(document.getElementById("birthYear").value);
+            let month = Number(document.getElementById("birthMonth").value) - 1; // месяцы с 0
+            let day = Number(document.getElementById("birthDay").value);
+
+            let birthDate = new Date(year, month, day);
+            let today = new Date();
+
+            // разница в миллисекундах
+            let diffMs = today.getTime() - birthDate.getTime();
+
+            // переводим в дни
+            let days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+            document.getElementById("ageResult").textContent =
+                "Ваш возраст в днях: " + days;
+        }
+    </script>
+
+</body>
+</html>

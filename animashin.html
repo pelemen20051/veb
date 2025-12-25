@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Анимация</title>
+
+<style>
+    .frame {
+        width: 500px;
+        height: 150px;
+        border: 3px solid black;
+        position: relative;
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+
+    #img {
+        width: 100px;
+        position: absolute;
+        top: 25px;
+        left: 0;
+        opacity: 1;
+        transition: opacity 0.2s;
+    }
+
+    .controls {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    button {
+        padding: 10px 20px;
+        font-size: 16px;
+    }
+
+    .speed-box {
+        margin-top: 10px;
+    }
+</style>
+
+</head>
+<body>
+
+<div class="frame" id="frame">
+    <img src="C:\Users\Kazi\Desktop\WinRAR archive (2)\верстка — копия\8.png" id="img">
+</div>
+
+<div class="controls">
+    <button id="start">Старт</button>
+    <button id="stop">Стоп</button>
+</div>
+
+<div class="speed-box">
+    Скорость: <input type="range" id="speed" min="1" max="20" value="5">
+</div>
+
+<script>
+let timer = null;
+let position = 0;
+
+const img = document.getElementById("img");
+const frame = document.getElementById("frame");
+const speedInput = document.getElementById("speed");
+
+document.getElementById("start").onclick = function () {
+    if (timer) return; // защита от повторного запуска
+
+    const maxRight = frame.clientWidth - img.clientWidth;
+
+    timer = setInterval(() => {
+        let speed = Number(speedInput.value); // берём скорость с ползунка
+        position += speed;
+
+        img.style.left = position + "px";
+        img.style.opacity = 1 - (position / maxRight);
+
+        // картинка дошла до конца
+        if (position >= maxRight) {
+            clearInterval(timer);
+            timer = null;
+
+            // вернуть картинку обратно
+            setTimeout(() => {
+                position = 0;
+                img.style.left = "0px";
+                img.style.opacity = 1;
+            }, 300);
+        }
+    }, 20);
+};
+
+document.getElementById("stop").onclick = function () {
+    clearInterval(timer);
+    timer = null;
+};
+</script>
+
+</body>
+</html>

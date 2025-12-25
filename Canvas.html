@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Canvas: полосные градиенты</title>
+  <!-- Стили для <canvas> (в файле стилей / внутри документа) -->
+  <style>
+    /* --- styles.css (в этом примере встроен) --- */
+    :root{
+      --bg:#f3f4f6;
+      --card:#ffffff;
+      --radius:14px;
+      --shadow: 0 6px 20px rgba(0,0,0,0.08);
+    }
+    html,body{height:100%;margin:0;font-family:Inter,Segoe UI,Roboto,Arial}
+    body{background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px}
+    .wrap{width:100%;max-width:1100px;background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:12px}
+    h1{font-size:18px;margin:0}
+    .controls{display:flex;gap:8px;align-items:center}
+    button{background:#111827;color:#fff;border:0;padding:8px 12px;border-radius:10px;cursor:pointer}
+    select,input[type=number]{padding:6px;border-radius:8px;border:1px solid #e5e7eb}
+    /* canvas styles */
+    .canvas-holder{display:flex;align-items:center;justify-content:center;padding:12px;background:linear-gradient(180deg,#fff,#fbfbfc);border-radius:10px}
+    canvas{display:block;max-width:100%;height:auto;border-radius:8px;box-shadow: 0 8px 30px rgba(2,6,23,0.06);background:#fff}
+    .footer{margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+    .small{font-size:13px;color:#374151}
+    @media (max-width:640px){header{flex-direction:column;align-items:flex-start;gap:8px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Canvas — полосные плавные градиенты</h1>
+      <div class="controls">
+        
+        
+        
+        
+      </div>
+    </header>
+
+    <div class="canvas-holder">
+      <canvas id="myCanvas" width="1000" height="400"></canvas>
+    </div>
+
+    <div class="footer">
+      <div class="small">Палитра: красный, оранжевый, жёлтый, зелёный, синий, фиолетовый, розовый</div>
+      <div class="small">Автогенерация при загрузке</div>
+    </div>
+  </div>
+
+  <script>
+    // Список базовых цветов, по которым будут строиться полосы
+    const baseColors = [
+      '#e11d48', // red
+      '#f97316', // orange
+      '#f59e0b', // yellow (warm)
+      '#10b981', // green
+      '#2563eb', // blue
+      '#7c3aed', // violet
+      '#ec4899'  // pink
+    ];
+
+    const canvas = document.getElementById('myCanvas');
+    const ctx = canvas.getContext('2d');
+    const drawBtn = document.getElementById('drawBtn');
+    // save button removed
+    // orientation removed
+   
+
+    // Удобные функции для работы с цветами
+    function hexToRgb(hex){
+      hex = hex.replace('#','');
+      if(hex.length===3) hex = hex.split('').map(c=>c+c).join('');
+      const bigint = parseInt(hex,16);
+      return {r:(bigint>>16)&255, g:(bigint>>8)&255, b:bigint&255};
+    }
+    function rgbToHex(r,g,b){
+      return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+    }
+    function lerp(a,b,t){return Math.round(a + (b-a)*t)}
+    // Интерполяция между двумя цветами
+    function lerpColor(hexA, hexB, t){
+      const A = hexToRgb(hexA); const B = hexToRgb(hexB);
+      return rgbToHex(lerp(A.r,B.r,t), lerp(A.g,B.g,t), lerp(A.b,B.b,t));
+    }
+    // Создать более светлый/темный вариант
+    function lighten(hex, factor){ // factor: 0..1 (1 — полностью белый)
+      return lerpColor(hex,'#ffffff', Math.min(Math.max(factor,0),1));
+    }
+    function darken(hex, factor){ // factor: 0..1 (1 — полностью чёрный)
+      return lerpColor(hex,'#000000', Math.min(Math.max(factor,0),1));
+    }
+
+    // Главная функция рисования
+    function drawGradients(){
+      // Для адаптивности — устанавливаем canvas к размеру контейнера
+      const rect = canvas.getBoundingClientRect();
+      // Если canvas в процентах, лучше задать ширину явно
+      canvas.width = Math.min(1200, Math.max(600, rect.width));
+      canvas.height = 420;
+      const orientation = 'vertical';
+
+      // Очистка
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+
+      const bands = baseColors.length;
+      const bandSize = Math.floor((orientation==='horizontal') ? canvas.height / bands : canvas.width / bands);
+
+      for(let i=0;i<bands;i++){
+        const base = baseColors[i];
+        // Светлая и тёмная границы для плавного перехода
+        const light = lighten(base, 0.72 - i*0.02); // чуть варьируем светлоту
+        const dark = darken(base, 0.45 + i*0.02);
+
+        if(orientation === 'horizontal'){
+          const y = i * bandSize;
+          // Рисуем полоски внутри каждого бэнда с помощью линейного градиента
+          const grad = ctx.createLinearGradient(0,y,canvas.width,y);
+          grad.addColorStop(0, light);
+          grad.addColorStop(0.5, base);
+          grad.addColorStop(1, dark);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, y, canvas.width, bandSize);
+
+          // Тонкие полосы (шаг) для эффекта полосатой заливки
+          for(let x=0;x<canvas.width;x+=2){
+            const t = x / (canvas.width-1);
+            // небольшая вариация яркости вдоль полосы
+            const col = lerpColor(light, dark, t);
+            ctx.fillStyle = col;
+            ctx.fillRect(x, y, 2, bandSize);
+          }
+
+        } else {
+          // Вертикальная ориентация: полосы идут сверху-вниз, градиенты — сверху вниз
+          const x = i * bandSize;
+          const grad = ctx.createLinearGradient(x,0,x,canvas.height);
+          grad.addColorStop(0, light);
+          grad.addColorStop(0.5, base);
+          grad.addColorStop(1, dark);
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, 0, bandSize, canvas.height);
+
+          for(let y=0;y<canvas.height;y+=2){
+            const t = y / (canvas.height-1);
+            const col = lerpColor(light, dark, t);
+            ctx.fillStyle = col;
+            ctx.fillRect(x, y, bandSize, 2);
+          }
+        }
+      }
+
+      // Немного сглаживаем края между бэндами: рисуем тонкую полупрозрачную линию
+      ctx.globalAlpha = 0.12;
+      ctx.fillStyle = '#000000';
+      if(orientation==='horizontal'){
+        for(let i=1;i<bands;i++){
+          const y = i*bandSize - 1;
+          ctx.fillRect(0,y,canvas.width,2);
+        }
+      } else {
+        for(let i=1;i<bands;i++){
+          const x = i*bandSize - 1;
+          ctx.fillRect(x,0,2,canvas.height);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+ 
+
+    
+
+    // Рисуем при загрузке
+    window.addEventListener('load', ()=>{
+      // Немного подстраиваем размер под родителя
+      // Установим ширину canvas равной ширине контейнера если он меньше
+      const holder = document.querySelector('.canvas-holder');
+      const w = Math.min(1100, holder.clientWidth - 24);
+      canvas.width = Math.max(600, w);
+      drawGradients();
+    });
+
+    // Красивый ресайз: перерисовываем при изменении окна
+    let resizeTimeout;
+    window.addEventListener('resize', ()=>{
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(()=>{ drawGradients(); }, 140);
+    });
+  </script>
+</body>
+</html>
